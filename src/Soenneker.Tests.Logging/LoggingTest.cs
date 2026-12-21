@@ -14,6 +14,11 @@ public abstract class LoggingTest : ILoggingTest
     /// </summary>
     protected Lazy<ILogger<LoggingTest>> LazyLogger { get; set; } = null!;
 
+    private static readonly Action<ILogger, int, Exception?> _delay =
+        LoggerMessage.Define<int>(LogLevel.Debug, default, "Test delay for {ms}ms...");
+    private static readonly Action<ILogger, int, string, Exception?> _delayWithReason =
+        LoggerMessage.Define<int, string>(LogLevel.Debug, default, "Test delay for {ms}ms ({reason})...");
+
     public ILogger<LoggingTest> Logger => LazyLogger.Value;
 
     public Task Delay(int millisecondsDelay, string? reason = null, bool log = true, CancellationToken cancellationToken = default)
@@ -21,9 +26,9 @@ public abstract class LoggingTest : ILoggingTest
         if (log)
         {
             if (reason == null)
-                Logger.LogDebug("Test delay for {ms}ms...", millisecondsDelay);
+                _delay(Logger, millisecondsDelay, null);
             else
-                Logger.LogDebug("Test delay for {ms}ms ({reason})...", millisecondsDelay, reason);
+                _delayWithReason(Logger, millisecondsDelay, reason, null);
         }
 
         return Task.Delay(millisecondsDelay, cancellationToken);
